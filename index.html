@@ -1,26 +1,446 @@
 <!doctype html>
 <html lang="cs">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Jdeme dopředu. Bereme s sebou tužku a papír. Na stránce StudyGotchi se pracuje.">
-<title>StudyGotchi — Jdeme dopředu s tužkou a papírem</title>
-<style>
-:root{--ink:#1d2737;--muted:#657083;--paper:#f7f6f1;--violet:#7064d8}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:720px;padding:32px 24px;text-align:center}
-.brand{margin:0 0 18px;font-size:.95rem;font-weight:750;letter-spacing:-.03em}
-h1{margin:0;font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;letter-spacing:-.05em;font-weight:750}
-h1 em{color:var(--violet);font-style:normal}
-p{margin:22px 0 0;color:var(--muted)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f3">
+  <meta name="description" content="StudyGotchi vzniká jako hlasový studijní průvodce pro žáky druhého stupně a starší studenty. Vysvětluje souvislosti a vede k vlastní práci s tužkou a papírem.">
+  <link rel="canonical" href="https://studygotchi.cz/">
+  <title>StudyGotchi — Jdeme dopředu s tužkou a papírem</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202638;
+      --muted: #646d7c;
+      --paper: #f8f7f3;
+      --white: #fffefa;
+      --violet: #6558c8;
+      --violet-dark: #4d439f;
+      --lavender: #eeecfb;
+      --lime: #dceca0;
+      --line: #e8e6df;
+      --radius: 22px;
+      --shadow: 0 22px 65px rgba(32, 38, 56, .09);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #9a8ff2; outline-offset: 4px; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .skip-link {
+      position: absolute; top: -60px; left: 16px; z-index: 20;
+      padding: 10px 14px; border-radius: 9px; background: var(--ink); color: white;
+    }
+    .skip-link:focus { top: 12px; }
+    .site-header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(248, 247, 243, .94); border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 820; letter-spacing: -.045em; font-size: 1.12rem; white-space: nowrap; }
+    .brand-mark {
+      display: grid; place-items: center; width: 37px; height: 37px; border-radius: 12px;
+      background: var(--violet); color: white; font-size: 1.15rem;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a { text-decoration: none; color: #4e5868; font-weight: 650; font-size: .88rem; }
+    .nav-links a:hover { color: var(--violet-dark); }
+    .nav-links .contact-link { padding: 9px 15px; border-radius: 999px; background: var(--ink); color: white; }
+    .mobile-nav { display: none; }
+
+    .hero { padding: 76px 0 80px; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 46px; }
+    .eyebrow {
+      display: flex; align-items: center; gap: 9px; color: var(--violet-dark);
+      font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #849a38; box-shadow: 0 0 0 4px #dceca0; }
+    h1 { max-width: 700px; margin: 19px 0 21px; font-size: clamp(3rem, 6vw, 5.15rem); line-height: 1; letter-spacing: -.075em; font-weight: 790; }
+    h1 em { color: var(--violet); font-style: normal; }
+    .hero-copy { max-width: 555px; color: #566071; font-size: 1.12rem; line-height: 1.75; }
+    .hero-copy strong { color: var(--ink); font-weight: 720; }
+    .actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 27px; }
+    .button {
+      display: inline-flex; min-height: 49px; align-items: center; justify-content: center; gap: 9px;
+      padding: 0 19px; border: 1px solid transparent; border-radius: 999px;
+      text-decoration: none; font-size: .91rem; font-weight: 730; transition: transform .18s ease, background .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { background: var(--violet); color: white; box-shadow: 0 9px 24px rgba(101, 88, 200, .2); }
+    .button-primary:hover { background: var(--violet-dark); }
+    .button-secondary { border-color: #dcd9d0; background: rgba(255, 254, 250, .72); }
+    .button-secondary:hover { background: white; }
+    .hero-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 21px; color: var(--muted); font-size: .84rem; }
+    .hero-note span { color: var(--violet); }
+
+    .hero-visual { position: relative; min-height: 455px; display: grid; place-items: center; }
+    .hero-visual::before {
+      content: ""; position: absolute; width: min(430px, 85%); aspect-ratio: 1;
+      border-radius: 47% 53% 63% 37% / 43% 38% 62% 57%; background: var(--lavender); transform: rotate(-10deg);
+    }
+    .device {
+      position: relative; z-index: 1; width: min(340px, 77%); padding: 16px;
+      border: 1px solid #272b3a18; border-radius: 29px; background: #fcfbf7;
+      box-shadow: 0 32px 72px rgba(49, 43, 107, .18); transform: rotate(1.5deg);
+    }
+    .device-camera { height: 20px; display: grid; place-items: start center; }
+    .device-camera::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #394154; }
+    .screen { min-height: 300px; padding: 17px 15px; border: 1px solid #dfdcf6; border-radius: 19px; background: #f1effb; display: flex; flex-direction: column; gap: 14px; }
+    .screen-label { display: flex; justify-content: space-between; color: #716d85; font-size: .64rem; font-weight: 800; }
+    .lesson-title { margin: 2px 0 0; font-size: 1.08rem; line-height: 1.28; letter-spacing: -.035em; font-weight: 780; }
+    .bubble { width: 94%; padding: 11px 12px; border-radius: 14px 14px 14px 4px; background: white; color: #535c6a; font-size: .75rem; line-height: 1.5; box-shadow: 0 4px 13px rgba(32, 38, 56, .05); }
+    .bubble-student { width: 76%; align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #e5efbd; color: #3e4930; }
+    .paper-prompt { padding: 10px 11px; border: 1px dashed #c9c4e7; border-radius: 11px; color: #625e78; font-size: .7rem; font-weight: 680; }
+    .device-base { height: 13px; margin: 12px 27px 0; border-radius: 0 0 14px 14px; background: linear-gradient(#eeede7, #dfded7); }
+    .visual-note { position: absolute; right: -1%; bottom: 9%; z-index: 2; max-width: 194px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); box-shadow: var(--shadow); color: var(--muted); font-size: .76rem; line-height: 1.45; }
+    .visual-note strong { display: block; margin-bottom: 3px; color: var(--ink); }
+
+    .status-band { padding: 22px 0; background: var(--ink); color: white; }
+    .status-inner { display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .status-inner p { margin: 0; font-size: clamp(1.08rem, 2.2vw, 1.55rem); font-weight: 690; letter-spacing: -.03em; }
+    .status-inner p span { color: var(--lime); }
+    .status-inner small { max-width: 290px; color: #c3c8d1; font-size: .85rem; }
+
+    section.content-section { padding: 88px 0; }
+    .section-heading { max-width: 720px; margin-bottom: 35px; }
+    .section-heading h2 { margin: 12px 0; font-size: clamp(2.15rem, 4vw, 3.35rem); line-height: 1.07; letter-spacing: -.065em; }
+    .section-heading p { max-width: 640px; margin: 0; color: var(--muted); font-size: 1.02rem; line-height: 1.75; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .step { min-height: 220px; padding: 23px; border: 1px solid var(--line); border-radius: 19px; background: var(--white); }
+    .step-number { color: var(--violet); font-size: .78rem; font-weight: 820; letter-spacing: .1em; }
+    .step h3 { margin: 19px 0 8px; font-size: 1.04rem; line-height: 1.3; letter-spacing: -.02em; }
+    .step p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.65; }
+
+    .example { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: center; padding: 30px; border-radius: var(--radius); background: var(--lavender); }
+    .example h3 { margin: 10px 0; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.15; letter-spacing: -.05em; }
+    .example-copy { color: var(--muted); }
+    .chat-card { display: grid; gap: 11px; padding: 20px; border: 1px solid #e4e1f3; border-radius: 17px; background: var(--white); }
+    .chat-label { margin-bottom: 1px; color: #706b82; font-size: .68rem; font-weight: 800; letter-spacing: .08em; }
+    .chat-line { max-width: 88%; padding: 11px 13px; border-radius: 13px 13px 13px 4px; background: #f2f0fb; color: #4e5665; font-size: .83rem; }
+    .chat-line.student { justify-self: end; border-radius: 13px 13px 4px 13px; background: #e5efbd; color: #3e4930; }
+    .chat-line.paper { max-width: 100%; border: 1px dashed #d2cde7; background: transparent; }
+
+    .approach { background: #fffefa; }
+    .approach-grid { display: grid; grid-template-columns: .88fr 1.12fr; gap: 58px; align-items: start; }
+    .approach-list { display: grid; }
+    .approach-item { display: grid; grid-template-columns: 42px 1fr; gap: 14px; padding: 19px 0; border-top: 1px solid var(--line); }
+    .approach-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--lavender); color: var(--violet-dark); font-weight: 800; }
+    .approach-item h3 { margin: 0 0 4px; font-size: 1rem; }
+    .approach-item p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
+
+    .parents-section { background: #f0efe8; }
+    .parents-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .notice { padding: 24px; border: 1px solid #e4e1d7; border-radius: 18px; background: var(--white); }
+    .notice-label { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 99px; background: #edf2d6; color: #53622b; font-size: .72rem; font-weight: 800; }
+    .notice h3 { margin: 17px 0 8px; font-size: 1.2rem; }
+    .notice p { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.68; }
+    .parent-points { display: grid; gap: 15px; }
+    .parent-point { padding-bottom: 15px; border-bottom: 1px solid #dfddd5; }
+    .parent-point:last-child { padding-bottom: 0; border-bottom: 0; }
+    .parent-point h3 { margin: 0 0 4px; font-size: .98rem; }
+    .parent-point p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+    .collab-panel { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; padding: 30px; border-radius: var(--radius); background: #e4edc1; }
+    .collab-panel h2 { max-width: 620px; margin: 10px 0; font-size: clamp(1.85rem, 3.5vw, 2.75rem); line-height: 1.1; letter-spacing: -.055em; }
+    .collab-panel p { max-width: 620px; margin: 0; color: #555f3b; line-height: 1.7; }
+    .collab-panel .button { background: var(--ink); color: white; }
+
+    .project-section { background: var(--ink); color: white; }
+    .project-section .eyebrow { color: #d3ccff; }
+    .project-section .section-heading p { color: #c5cad3; }
+    .project-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .project-card { padding: 21px; border: 1px solid #ffffff24; border-radius: 17px; background: #ffffff08; }
+    .project-card h3 { margin: 0 0 7px; font-size: 1rem; }
+    .project-card p { margin: 0; color: #c5cad3; font-size: .88rem; line-height: 1.6; }
+
+    .faq-list { max-width: 820px; border-top: 1px solid var(--line); }
+    .faq-list details { border-bottom: 1px solid var(--line); }
+    .faq-list summary { position: relative; padding: 18px 34px 18px 0; cursor: pointer; list-style: none; font-weight: 700; }
+    .faq-list summary::-webkit-details-marker { display: none; }
+    .faq-list summary::after { content: "+"; position: absolute; right: 3px; top: 15px; color: var(--violet); font-size: 1.25rem; }
+    .faq-list details[open] summary::after { content: "−"; }
+    .faq-list details p { max-width: 720px; margin: -3px 0 18px; color: var(--muted); font-size: .92rem; }
+
+    .contact-section { padding: 72px 0; background: var(--violet); color: white; }
+    .contact-inner { display: grid; grid-template-columns: 1fr .8fr; gap: 48px; align-items: center; }
+    .contact-section .eyebrow { color: #e3dfff; }
+    .contact-section h2 { margin: 12px 0; font-size: clamp(2.2rem, 4vw, 3.35rem); line-height: 1.05; letter-spacing: -.06em; }
+    .contact-section p { max-width: 600px; margin: 0; color: #f0eeff; line-height: 1.7; }
+    .contact-card { padding: 22px; border: 1px solid #ffffff48; border-radius: 17px; background: #ffffff12; }
+    .contact-card strong { display: block; margin-bottom: 6px; }
+    .contact-card p { font-size: .88rem; }
+
+    .site-footer { padding: 24px 0; background: #171d2b; color: #d3d7de; font-size: .8rem; }
+    .footer-main { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .footer-brand { color: white; font-weight: 800; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a { color: #d3d7de; text-decoration: none; }
+    .footer-links a:hover { color: white; }
+    .copyright { color: #abb2bf; }
+
+    @media (max-width: 930px) {
+      .nav-links { gap: 13px; }
+      .nav-links a { font-size: .81rem; }
+      .hero-grid { gap: 22px; }
+      .hero-visual { min-height: 405px; }
+      .approach-grid { gap: 34px; }
+    }
+    @media (max-width: 720px) {
+      .wrap { width: min(100% - 36px, 560px); }
+      .nav { min-height: 68px; }
+      .desktop-nav { display: none; }
+      .mobile-nav { display: flex; align-items: center; gap: 10px; }
+      .mobile-nav > a { padding: 8px 11px; border-radius: 99px; background: var(--ink); color: white; font-size: .78rem; font-weight: 750; text-decoration: none; }
+      .mobile-menu { position: relative; }
+      .mobile-menu summary { list-style: none; padding: 8px 10px; border: 1px solid #dcd9d0; border-radius: 10px; cursor: pointer; font-size: .82rem; font-weight: 720; }
+      .mobile-menu summary::-webkit-details-marker { display: none; }
+      .mobile-menu nav { position: absolute; top: calc(100% + 9px); right: 0; width: min(270px, calc(100vw - 36px)); display: grid; gap: 0; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); box-shadow: var(--shadow); }
+      .mobile-menu nav a { padding: 11px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: .9rem; }
+      .mobile-menu nav a:hover { background: var(--lavender); }
+      .hero { padding: 50px 0 55px; }
+      .hero-grid, .example, .approach-grid, .parents-grid, .contact-inner { grid-template-columns: 1fr; gap: 24px; }
+      h1 { font-size: clamp(2.85rem, 13vw, 4.1rem); }
+      .hero-copy { font-size: 1rem; }
+      .hero-visual { min-height: 385px; }
+      .device { width: min(315px, 78%); }
+      .visual-note { right: 0; bottom: 4%; max-width: 174px; }
+      .status-inner { display: block; }
+      .status-inner small { display: block; margin-top: 7px; }
+      section.content-section { padding: 68px 0; }
+      .steps, .project-cards { grid-template-columns: 1fr; }
+      .step { min-height: 0; }
+      .collab-panel { grid-template-columns: 1fr; gap: 20px; padding: 24px; }
+      .collab-panel .button { justify-self: start; }
+      .footer-main { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 420px) {
+      .actions { flex-direction: column; align-items: stretch; }
+      .actions .button { width: 100%; }
+      .chat-card { padding: 15px; }
+      .chat-line { max-width: 96%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<main>
-<p class="brand">StudyGotchi</p>
-<h1>Jdeme dopředu.<br>Bereme s sebou <em>tužku a papír.</em></h1>
-<p>Na stránce se pracuje.</p>
-</main>
+  <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#nahoru" aria-label="StudyGotchi — úvod">
+        <span class="brand-mark" aria-hidden="true">S</span><span>StudyGotchi</span>
+      </a>
+      <nav class="nav-links desktop-nav" aria-label="Hlavní navigace">
+        <a href="#jak-funguje">Jak to funguje</a>
+        <a href="#pro-rodice">Pro rodiče</a>
+        <a href="#nas-pristup">Náš přístup</a>
+        <a href="#spoluprace">Spolupráce</a>
+        <a href="#o-projektu">O projektu</a>
+        <a class="contact-link" href="#kontakt">Kontakt</a>
+      </nav>
+      <div class="mobile-nav">
+        <a href="#kontakt">Kontakt</a>
+        <details class="mobile-menu">
+          <summary aria-label="Otevřít navigaci">Menu</summary>
+          <nav aria-label="Hlavní navigace">
+            <a href="#jak-funguje">Jak to funguje</a>
+            <a href="#pro-rodice">Pro rodiče</a>
+            <a href="#nas-pristup">Náš přístup</a>
+            <a href="#spoluprace">Spolupráce</a>
+            <a href="#o-projektu">O projektu</a>
+            <a href="#kontakt">Kontakt</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main id="obsah">
+    <section class="hero" id="nahoru">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Projekt ve vývoji</div>
+          <h1>Jdeme dopředu.<br>Bereme s sebou <em>tužku a papír.</em></h1>
+          <p class="hero-copy"><strong>StudyGotchi vzniká jako hlasový studijní průvodce pro žáky druhého stupně a starší studenty.</strong> Má pomáhat pochopit souvislosti, klást dobré otázky a učit se vlastním tempem.</p>
+          <div class="actions">
+            <a class="button button-primary" href="#jak-funguje">Jak to má fungovat <span aria-hidden="true">↓</span></a>
+            <a class="button button-secondary" href="#nas-pristup">Čemu věříme</a>
+          </div>
+          <div class="hero-note"><span aria-hidden="true">✦</span><span>Moderní technologie, ověřené zdroje a vlastní práce studenta.</span></div>
+        </div>
+        <div class="hero-visual" role="img" aria-label="Návrhová ilustrace zařízení StudyGotchi při učení">
+          <div class="device">
+            <div class="device-camera"></div>
+            <div class="screen">
+              <div class="screen-label"><span>STUDYGOTCHI · DĚJEPIS</span><span>01 / 03</span></div>
+              <p class="lesson-title">Proč se učit o průmyslové revoluci?</p>
+              <div class="bubble">Co se změnilo v běžném životě lidí, když se objevily nové stroje?</div>
+              <div class="bubble bubble-student">Mohli vyrábět víc věcí a rychleji?</div>
+              <div class="paper-prompt">✎ &nbsp; Zkus si do sešitu zakreslit, co se změnilo.</div>
+            </div>
+            <div class="device-base"></div>
+          </div>
+          <div class="visual-note"><strong>Nejdřív porozumět.</strong> Pak si nové poznatky zkusit vlastní rukou.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-band">
+      <div class="wrap status-inner">
+        <p>Učení není jen správná odpověď. <span>Je to cesta k porozumění.</span></p>
+        <small>StudyGotchi má studenta vést, ne dělat úkoly za něj.</small>
+      </div>
+    </div>
+
+    <section class="content-section" id="jak-funguje">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="eyebrow">Jak to má fungovat</div>
+          <h2>Od otázky k vlastnímu pochopení.</h2>
+          <p>StudyGotchi má spojit rozhovor, promyšlené nápovědy a práci na papíře do jednoho přirozeného studijního procesu.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><div class="step-number">KROK 01</div><h3>Začít otázkou „proč“</h3><p>Student se může ptát, k čemu je téma dobré a jak souvisí se světem kolem něj.</p></article>
+          <article class="step"><div class="step-number">KROK 02</div><h3>Postupovat po malých krocích</h3><p>Průvodce má vysvětlovat srozumitelně, reagovat na otázky a napovídat bez prozrazení řešení.</p></article>
+          <article class="step"><div class="step-number">KROK 03</div><h3>Zkusit si to vlastní rukou</h3><p>Student si píše, počítá nebo kreslí. Tužka a papír zůstávají důležitou součástí učení.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="wrap example">
+        <div>
+          <div class="eyebrow">Ukázka přístupu</div>
+          <h3>Neprozradit výsledek. Pomoci ho najít.</h3>
+          <p class="example-copy">Příklad zachycuje zamýšlený způsob učení, ne hotovou funkci veřejně dostupného produktu.</p>
+        </div>
+        <div class="chat-card" aria-label="Ukázka rozhovoru při učení">
+          <div class="chat-label">JAK BY MOHL VYPADAT ROZHOVOR</div>
+          <div class="chat-line">Co se podle tebe změnilo v každodenním životě lidí, když se začaly používat stroje?</div>
+          <div class="chat-line student">Mohli vyrábět víc věcí za kratší dobu.</div>
+          <div class="chat-line">Přesně. Zkus si do sešitu nakreslit, jak se mohla změnit práce v malé dílně.</div>
+          <div class="chat-line paper">✎ &nbsp; Student kreslí a vysvětluje vlastními slovy.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section approach" id="nas-pristup">
+      <div class="wrap approach-grid">
+        <div class="section-heading">
+          <div class="eyebrow">Náš přístup</div>
+          <h2>Technologie má rozšiřovat dobré učení.</h2>
+          <p>Pokrok pro nás neznamená odložit papír ani nahradit lidi. Znamená přidat užitečného průvodce a dobře připravené zdroje.</p>
+        </div>
+        <div class="approach-list">
+          <article class="approach-item"><span class="approach-icon" aria-hidden="true">01</span><div><h3>Vysvětlovat smysl</h3><p>Student má rozumět tomu, proč se něco učí a kde se s tím může setkat.</p></div></article>
+          <article class="approach-item"><span class="approach-icon" aria-hidden="true">02</span><div><h3>Podporovat vlastní přemýšlení</h3><p>Nápověda má otevřít další krok, ne přeskočit přemýšlení a nabídnout hotovou odpověď.</p></div></article>
+          <article class="approach-item"><span class="approach-icon" aria-hidden="true">03</span><div><h3>Opírat se o odborné lidi</h3><p>Chceme spolupracovat s odbornými garanty, kteří pomohou vybírat a ověřovat zdroje pro jednotlivé obory.</p></div></article>
+          <article class="approach-item"><span class="approach-icon" aria-hidden="true">04</span><div><h3>Nechat místo tužce a papíru</h3><p>Student si má nové poznatky zkoušet, zapisovat a kreslit — ne jen sledovat obrazovku.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section parents-section" id="pro-rodice">
+      <div class="wrap parents-grid">
+        <div class="section-heading">
+          <div class="eyebrow">Pro rodiče</div>
+          <h2>Bezpečí dětí patří do návrhu od začátku.</h2>
+          <p>StudyGotchi je zamýšlené pro mladé studenty. Proto musí být součástí vývoje také ochrana soukromí, věku přiměřený přístup a srozumitelný souhlas rodičů.</p>
+        </div>
+        <div>
+          <div class="notice">
+            <span class="notice-label"><span class="status-dot" aria-hidden="true"></span> Zatím ve vývoji</span>
+            <h3>Produkt ještě není připravený pro běžné používání dětmi.</h3>
+            <p>Před pilotním zapojením nezletilých je potřeba dokončit souhlas rodičů a další bezpečnostní opatření. Až budou připravená, informace zde aktualizujeme.</p>
+          </div>
+          <div class="parent-points" style="margin-top:20px">
+            <article class="parent-point"><h3>Jazyk od začátku</h3><p>Čeština a angličtina jsou plánované jako plnohodnotné jazyky produktu.</p></article>
+            <article class="parent-point"><h3>Průvodce, ne náhrada učitele</h3><p>StudyGotchi má doplňovat učení a podporovat samostatnost. Kvalitní obsah potřebuje odbornou lidskou péči.</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="spoluprace">
+      <div class="wrap">
+        <div class="collab-panel">
+          <div>
+            <div class="eyebrow">Pro odborníky a učitele</div>
+            <h2>Pomozte nám stavět obsah, kterému se dá důvěřovat.</h2>
+            <p>Hledáme cestu ke spolupráci s lidmi, kteří rozumějí svému oboru a pomohou vybírat zdroje i posoudit způsob, jakým StudyGotchi učí.</p>
+          </div>
+          <a class="button" href="#kontakt">Probrat spolupráci <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section project-section" id="o-projektu">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="eyebrow">O projektu</div>
+          <h2>Osobní učitel ve vývoji — v zařízení navrženém pro učení.</h2>
+          <p>Cílem je vytvořit hlasového studijního průvodce pro žáky druhého stupně a starší studenty. Jednotlivé části projektu se postupně připravují.</p>
+        </div>
+        <div class="project-cards">
+          <article class="project-card"><h3>Zařízení pro studenta</h3><p>Plánujeme stolního hlasového průvodce postaveného na Raspberry Pi 5.</p></article>
+          <article class="project-card"><h3>Web pro vývoj a ukázky</h3><p>Webové prostředí slouží jako vývojová a demonstrační část projektu.</p></article>
+          <article class="project-card"><h3>Prostor pro rodiče</h3><p>Součástí širší vize je také webový portál pro rodiče či zákonné zástupce.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="otazky">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="eyebrow">Časté otázky</div>
+          <h2>Co je dobré vědět.</h2>
+        </div>
+        <div class="faq-list">
+          <details><summary>Je StudyGotchi už připravené k používání?</summary><p>Ne. Projekt je ve vývoji a stránka popisuje jeho směr. Před pilotním používáním dětmi musí být dokončené potřebné souhlasy a bezpečnostní opatření.</p></details>
+          <details><summary>Pro koho StudyGotchi vzniká?</summary><p>Pro žáky druhého stupně základní školy a starší studenty. Čeština a angličtina mají být plnohodnotnými jazyky.</p></details>
+          <details><summary>Bude StudyGotchi dělat úkoly za studenta?</summary><p>Ne. Cílem je vysvětlovat souvislosti a nabídnout nápovědu, která studenta dovede k vlastnímu postupu.</p></details>
+          <details><summary>Jak se mohou zapojit odborníci?</summary><p>Chceme spolupracovat s odbornými garanty na výběru a ověřování zdrojů pro jednotlivé obory. Napište nám přes kontaktní kanál níže.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact-section" id="kontakt">
+      <div class="wrap contact-inner">
+        <div>
+          <div class="eyebrow">Kontakt</div>
+          <h2>Chcete se na něco zeptat nebo spolupracovat?</h2>
+          <p>Uvítáme zájem rodičů, učitelů i odborníků. Připravujeme veřejný kontaktní kanál pro dotazy k projektu a odborné spolupráci.</p>
+        </div>
+        <div class="contact-card">
+          <strong>Kontaktní e-mail</strong>
+          <p>Adresu doplníme před veřejným spuštěním webu. Nechceme zveřejnit osobní adresu bez výslovného určení pro projekt.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-main">
+      <span class="footer-brand">StudyGotchi</span>
+      <nav class="footer-links" aria-label="Odkazy v patičce">
+        <a href="#o-projektu">O projektu</a>
+        <a href="#pro-rodice">Pro rodiče</a>
+        <a href="#spoluprace">Spolupráce</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+      <span class="copyright">© 2026 StudyGotchi · Projekt ve vývoji</span>
+    </div>
+  </footer>
 </body>
 </html>
